@@ -58,6 +58,10 @@ Core files:
   - Jeremy and Helena are financially one entity.
   - They maintain individual money accounts.
   - Core cards: Amex Gold (Helena primary, Jeremy additional card) and Amazon Prime Card (Chase).
+- Expanded setup now includes:
+  - Jeremy: Bilt Mastercard.
+  - Helena: Chase Freedom Unlimited.
+- Research planning file added: `CARD_RESEARCH_AND_DATA_NEEDED.md` (Bilt-first optimization, data checklist, and cross-card framework).
 
 ## 2026-02-27 — Skill creation and quality-upgrade operating preference
 
