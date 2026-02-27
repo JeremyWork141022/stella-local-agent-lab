@@ -61,7 +61,8 @@ Core files:
 - Expanded setup now includes:
   - Jeremy: Bilt Mastercard.
   - Helena: Chase Freedom Unlimited.
-- Research planning file added: `CARD_RESEARCH_AND_DATA_NEEDED.md` (Bilt-first optimization, data checklist, and cross-card framework).
+- Research planning file added: `research/CARD_RESEARCH_AND_DATA_NEEDED.md` (Bilt-first optimization, data checklist, and cross-card framework).
+- User preference: all future reports should be saved under the `research/` folder.
 
 ## 2026-02-27 — Skill creation and quality-upgrade operating preference
 
