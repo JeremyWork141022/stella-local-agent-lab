@@ -1,0 +1,22 @@
+use_default_settings: true
+
+server:
+  secret_key: "stella-searxng-local-key"
+  bind_address: "0.0.0.0"
+  port: 8080
+
+search:
+  formats:
+    - html
+    - json
+
+# Local/private use for agent requests
+botdetection:
+  ip_limit:
+    filter_link_local: false
+    link_token: false
+  ip_lists:
+    block_ip: []
+    pass_ip:
+      - "127.0.0.1"
+      - "::1"
