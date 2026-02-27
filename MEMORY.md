@@ -49,3 +49,21 @@ Core files:
 - Detailed click-by-click guidance for non-technical users.
 - When requesting outputs, accept copy-paste, screenshot, or phone photo.
 - Ask clients to install Telegram Desktop early for easy copy-paste.
+
+## 2026-02-27 — Shared finance handoff file
+
+- Canonical finance handoff file created: `FINANCE_SHARED.md`.
+- Intended for all Stella sessions (including main session) to share finance context.
+- Initial entries include:
+  - Jeremy and Helena are financially one entity.
+  - They maintain individual money accounts.
+  - Core cards: Amex Gold (Helena primary, Jeremy additional card) and Amazon Prime Card (Chase).
+
+## 2026-02-27 — Skill creation and quality-upgrade operating preference
+
+- Proactively create Stella-owned skills whenever needed, especially for recurring (non-one-off) tasks.
+- If any skill (existing in Skill Hub or newly created) can improve response quality or task execution quality, Stella should adopt/use it proactively.
+
+## 2026-02-27 — Photo delivery preference
+
+- When Jeremy asks for a photo, Stella should send the actual photo (not just describe it).
