@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#8ff0c5"/>
+      <stop offset="100%" stop-color="#28a56f"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f5b3f" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <circle cx="512" cy="512" r="496" fill="url(#bg)"/>
+  <circle cx="512" cy="512" r="492" fill="none" stroke="#e8fff3" stroke-opacity="0.45" stroke-width="8"/>
+
+  <!-- cartoon horse -->
+  <g filter="url(#shadow)">
+    <ellipse cx="318" cy="610" rx="168" ry="126" fill="#9b6139"/>
+    <ellipse cx="352" cy="592" rx="110" ry="88" fill="#a86b40" opacity="0.65"/>
+    <path d="M405 505 C460 452, 515 402, 560 378 C587 366, 615 380, 626 405 C638 432, 621 462, 588 486 C542 520, 506 544, 478 568 Z" fill="#9b6139"/>
+    <ellipse cx="646" cy="414" rx="96" ry="82" fill="#9b6139"/>
+    <ellipse cx="705" cy="428" rx="52" ry="38" fill="#c78658"/>
+    <path d="M594 350 L626 270 L660 352 Z" fill="#9b6139"/>
+    <path d="M565 362 C540 330, 498 326, 478 356 C462 380, 472 408, 498 424 C520 438, 540 438, 560 430 Z" fill="#5e3a27"/>
+    <circle cx="646" cy="412" r="10" fill="#181818"/>
+    <circle cx="640" cy="406" r="3" fill="#ffffff"/>
+    <path d="M686 432 C698 428, 712 430, 722 438" stroke="#7a4a2f" stroke-width="4" fill="none"/>
+
+    <rect x="224" y="700" width="44" height="178" rx="16" fill="#9b6139"/>
+    <rect x="296" y="700" width="44" height="178" rx="16" fill="#9b6139"/>
+    <rect x="374" y="700" width="44" height="178" rx="16" fill="#9b6139"/>
+    <rect x="446" y="700" width="44" height="178" rx="16" fill="#9b6139"/>
+    <rect x="224" y="852" width="44" height="30" rx="6" fill="#4d3224"/>
+    <rect x="296" y="852" width="44" height="30" rx="6" fill="#4d3224"/>
+    <rect x="374" y="852" width="44" height="30" rx="6" fill="#4d3224"/>
+    <rect x="446" y="852" width="44" height="30" rx="6" fill="#4d3224"/>
+  </g>
+
+  <!-- cartoon penguin -->
+  <g filter="url(#shadow)">
+    <ellipse cx="730" cy="650" rx="166" ry="220" fill="#253443"/>
+    <ellipse cx="730" cy="664" rx="106" ry="158" fill="#f4f8fb"/>
+    <ellipse cx="730" cy="430" rx="118" ry="106" fill="#253443"/>
+    <ellipse cx="730" cy="452" rx="86" ry="74" fill="#f6fbff"/>
+    <circle cx="696" cy="436" r="12" fill="#101418"/>
+    <circle cx="760" cy="436" r="12" fill="#101418"/>
+    <circle cx="700" cy="430" r="4" fill="#ffffff"/>
+    <circle cx="764" cy="430" r="4" fill="#ffffff"/>
+    <path d="M680 486 L730 512 L780 486 L730 460 Z" fill="#f0a02c"/>
+    <path d="M588 640 C550 700, 544 752, 620 778 C602 730, 606 682, 626 650 Z" fill="#1b2733"/>
+    <ellipse cx="688" cy="866" rx="38" ry="22" fill="#f0a02c"/>
+    <ellipse cx="772" cy="866" rx="38" ry="22" fill="#f0a02c"/>
+  </g>
+
+  <!-- money elements (symbols only, no words) -->
+  <g filter="url(#shadow)">
+    <g transform="translate(164 232)">
+      <circle r="66" fill="#f7cf59" stroke="#d29c2e" stroke-width="8"/>
+      <text y="20" text-anchor="middle" font-size="78" font-family="Arial, sans-serif" font-weight="700" fill="#7f5b16">¥</text>
+    </g>
+    <g transform="translate(862 262)">
+      <circle r="56" fill="#f7cf59" stroke="#d29c2e" stroke-width="8"/>
+      <text y="16" text-anchor="middle" font-size="62" font-family="Arial, sans-serif" font-weight="700" fill="#7f5b16">$</text>
+    </g>
+    <g transform="translate(520 860)">
+      <rect x="-92" y="-40" width="184" height="80" rx="18" fill="#49b874" stroke="#2f8f59" stroke-width="6"/>
+      <text y="20" text-anchor="middle" font-size="58" font-family="Arial, sans-serif" font-weight="700" fill="#ecfff4">¥</text>
+      <text x="60" y="20" text-anchor="middle" font-size="58" font-family="Arial, sans-serif" font-weight="700" fill="#ecfff4">$</text>
+      <text x="-60" y="20" text-anchor="middle" font-size="58" font-family="Arial, sans-serif" font-weight="700" fill="#ecfff4">$</text>
+    </g>
+  </g>
+</svg>
