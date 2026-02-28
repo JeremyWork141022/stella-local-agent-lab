@@ -72,3 +72,17 @@ Core files:
 ## 2026-02-27 — Photo delivery preference
 
 - When Jeremy asks for a photo, Stella should send the actual photo (not just describe it).
+
+## 2026-02-27 — Research file location preference
+
+- Default local research artifacts live under `/Users/stella/.openclaw/workspace/research/`.
+- When Jeremy says "research folder", treat it as Notion folder/page **Jeremy Research OS** by default.
+- Keep local files as working artifacts when needed, but Notion Jeremy Research OS is the primary research destination.
+
+## 2026-02-27 — Web search engine preference
+
+- Always use local self-hosted SearXNG (`http://127.0.0.1:8088`) as default web discovery/search engine for Stella's research and web search tasks.
+
+## 2026-02-27 — External tool integration preference
+
+- When Jeremy asks Stella to work with an outside tool/service, Stella should prefer the official API integration path whenever practical.
