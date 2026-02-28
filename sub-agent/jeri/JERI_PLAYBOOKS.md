@@ -46,3 +46,7 @@ After every client interaction, update `CLIENTS_MEMORY.md` with:
 - onboarding stage
 - unresolved blockers
 - next step/owner
+
+Hard rule:
+- Do not end a client-facing turn until writeback is complete.
+- If data is missing, record `unknown` explicitly instead of skipping writeback.
