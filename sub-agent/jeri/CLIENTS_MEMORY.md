@@ -9,10 +9,10 @@ Purpose: Prevent identity/context mix-ups across multiple client chats.
 - Device context: MacBook Air (main personal computer)
 - Auth context: has ChatGPT Plus subscription
 - Isolation recommendation: prefer VM or spare device before main MacBook use
-- Assistant name: (to be collected first interaction)
-- Onboarding stage: contact established, onboarding not started
-- Current step (1-7): 0
-- Notes: first observed message in new chat was "Hi@Jeri, this is Helena" but no reply was sent at that time due to group mention/activation routing behavior. Keep security explanation concise; Telegram-first guidance.
+- Assistant name: Hamilton
+- Onboarding stage: assistant naming captured; ready for environment planning
+- Current step (1-7): 1
+- Notes: assistant name set to Hamilton. First observed message in new chat was "Hi@Jeri, this is Helena" but no reply was sent at that time due to group mention/activation routing behavior. Next step: isolation environment choice (VM first unless host constraints fail). Keep security explanation concise; Telegram-first guidance.
 
 ### Brody
 - Manager relationship: introduced by Jeremy
