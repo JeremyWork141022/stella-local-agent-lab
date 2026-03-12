@@ -48,7 +48,7 @@ flowchart TD
       subgraph GW4[Phase-2 optional]
         G4[Channel/user access guardrails\ncheck cross-channel user access to tools and routing permissions]
       end
-      G5[Create normalized run envelope\nrequestId/runId + session context + prompt\nphase-1 assumption: all users can use all tools and send responsible requests]
+      G5[Create normalized run envelope\n- requestId and runId\n- session id and session key\n- prompt text\n- channel source\n- attachment refs if any\n- model/runtime overrides if provided\n- phase-1 assumption: all users can use all tools and send responsible requests]
     end
 
     subgraph ORCH[Orchestration Core pi-embedded-runner equivalent]
