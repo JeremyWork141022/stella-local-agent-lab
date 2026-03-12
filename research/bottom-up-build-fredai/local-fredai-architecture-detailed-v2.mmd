@@ -53,9 +53,9 @@ flowchart TD
 
     subgraph ORCH["**ORCHESTRATION LAYER**"]
       O1[Receive run envelope and build transcript input\n- keep recent N turns raw\n- keep unresolved tasks and key tool outcomes\n- summarize older turns compactly\n- inject only relevant memory snippets]
-      DRAG{Need RAG retrieval\nfor this request?}
+      DRAG{LLM indicates RAG retrieval\nis needed now?}
       O2[Load memory context via memory_search + memory_get\nsemantic retrieval over long-term and short-term memory]
-      O3[Preselect skill/tool candidates by policy\nLLM still decides which provided options to call]
+      O3[Prepare allowed skill/tool set\nLLM decides what to call from provided options]
       DSK{Skill matched\nwith confidence?}
       O4[Compose system prompt + runtime context\nworkspace/docs/channel capabilities]
       O5[Build model payload and tool schema set]
@@ -95,7 +95,7 @@ flowchart TD
       M0[Memory source model\nlong-term: MEMORY.md stores identity, purpose, mission, and topic index\nshort-term: daily memory files + recent deal memory]
       M0N[Project note\ncontext engineering is the main challenge for this project\nthis memory flow is an initial version]
       M1[Collect memory candidates\nMEMORY.md + memory/*.md + optional session transcripts]
-      M1B[Topic-index routing\nuse topic index to route retrieval to the right source set]
+      M1B[Source routing\nLLM-selected source intent + topic-index constraints]
       M2[Run semantic retrieval\nvector + keyword hybrid search with relevance score]
       M3[Read bounded snippets\nmemory_get selective lines only to control token size]
       M4[Inject memory context into current run\nonly top relevant snippets]
@@ -139,9 +139,7 @@ flowchart TD
     G5 -- "run envelope" --> O1
 
     %% Orchestration prep
-    O1 -- "evaluate info gap" --> DRAG
-    DRAG -- "yes: trigger RAG retrieval" --> M1
-    DRAG -- "no: skip retrieval" --> O3
+    O1 -- "prepare baseline context" --> O3
     M0 -- "define long-term vs short-term memory roles" --> M1
     M0N -- "context-budget discipline" --> M3
     M1 -- "candidate documents" --> M1B
@@ -185,6 +183,11 @@ flowchart TD
     F3 -- "INTO FredAI: model + messages + tools schema + generation params + auth headers" --> API
     API -- "OUT OF FredAI: assistant text and/or tool_calls + usage + provider errors" --> F4
 
+    F4 -- "initial model response + intent" --> DRAG
+    DRAG -- "yes: request RAG from selected sources" --> M1
+    DRAG -- "no: continue without RAG" --> DRE
+    M4 -- "retrieved context for follow-up turn" --> O5
+    O5 -- "follow-up call with retrieved context" --> F1
     F4 -- "normalized response" --> DRE
     DRE -- "yes: retry with backoff" --> F5
     F5 -- "next attempt request" --> F3
