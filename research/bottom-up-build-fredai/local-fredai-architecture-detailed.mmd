@@ -52,7 +52,7 @@ flowchart TD
     end
 
     subgraph ORCH["**ORCHESTRATION LAYER**"]
-      O1[Receive run envelope\nload transcript history for this session\nuser turns + assistant turns + tool-call/tool-result records]
+      O1[Receive run envelope and build transcript input\n- keep recent N turns raw\n- keep unresolved tasks and key tool outcomes\n- summarize older turns compactly\n- inject only relevant memory snippets]
       O2[Load memory snippets\nMEMORY.md + daily memory retrieval]
       O3[Resolve skill candidate]
       DSK{Skill matched\nwith confidence?}
