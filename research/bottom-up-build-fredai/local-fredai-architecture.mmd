@@ -1,0 +1,24 @@
+flowchart TD
+    U[User / Channel\nCLI • Local Web • Teams phase-2] --> G[1 Gateway Shell\nSession resolve • Request normalize • Health]
+
+    G --> O[2 Orchestration Core\nRun loop • Context build • Tool loop • Retry]
+
+    O --> M[3 Memory + Session\nTranscript • MEMORY.md • Retrieval • Compaction]
+    M --> O
+
+    O --> S[4 Skills Layer\nSkill match • SKILL.md inject]
+    S --> O
+
+    O --> T[5 Tool Runtime\nread/write/exec/process\nPolicy • Boundary • Timeout]
+    T --> O
+
+    O --> F[6 FredAI Adapter\nAuth • Schema map • Capability map\nError normalization]
+
+    F --> API[(FredAI API)]
+    API --> F
+
+    O --> C[7 Scheduler / Cron\nRecurring jobs • Retry • Run logs]
+    C --> O
+
+    O --> D[8 Delivery + Multi-user Control\nReply route • Isolation • Idempotent send]
+    D --> U
