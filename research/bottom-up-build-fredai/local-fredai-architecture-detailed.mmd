@@ -42,7 +42,9 @@ flowchart TD
         end
       end
       G2[Resolve session id and key\napply session-routing policy based on user new-session request, sender identity, or request nature]
-      G3[Normalize run context\nmap channel-specific fields into one internal contract]
+      subgraph GW3[Phase-2 optional]
+        G3[Normalize cross-channel metadata\nonly for multi-channel mode: channel, account, thread, group, target IDs]
+      end
       G4[Apply pre-run guardrails\nallow-from + ownership + scope + baseline tool policy]
       G5[Create normalized run envelope\nrequestId/runId + session context + policy + prompt]
     end
@@ -116,8 +118,9 @@ flowchart TD
     G1 -- "extract raw payload fields" --> G1A
     G1A -. "optional phase-2 metadata enrichment" .-> G1B
     G1A -- "parsed payload object" --> G2
-    G2 -- "resolved session identifiers" --> G3
-    G3 -- "normalized context metadata" --> G4
+    G2 -. "if multi-channel: normalize metadata" .-> G3
+    G3 -. "normalized metadata" .-> G4
+    G2 -- "single-channel path" --> G4
     G4 -- "allowed request" --> G5
     G5 -- "run envelope" --> O1
 
@@ -186,6 +189,7 @@ flowchart TD
     style CH2 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
     style GWR fill:#FFFFFF,stroke:#334155,stroke-width:2px
     style GW2 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
+    style GW3 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
     classDef user fill:#FFF7ED,stroke:#EA580C,stroke-width:1.5px,color:#7C2D12;
     classDef channel fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E;
     classDef phase2 fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 6 4,color:#334155;
@@ -200,8 +204,8 @@ flowchart TD
     class U user;
     class C1 channel;
     class C2,C3 phase2;
-    class G1,G1A,G2,G3,G4,G5 gateway;
-    class G1B phase2;
+    class G1,G1A,G2,G4,G5 gateway;
+    class G1B,G3 phase2;
     class O1,O2,O3,DSK,O4,O5,DTL,O6,O7,O8,DLP,DTC orch;
     class T1,T2,T3,T4 tool;
     class F1,F2,DAU,F3,F4,DRE,F5,F6,API fred;
