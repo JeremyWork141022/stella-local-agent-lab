@@ -41,7 +41,7 @@ flowchart TD
           G1B[Additional payload details\nsender/account identity + thread/conversation ids + group routing metadata]
         end
       end
-      G2[Resolve session key and sessionId\nreuse if fresh, create only when required by reset/freshness policy]
+      G2[Resolve session id and key\napply session-routing policy based on user new-session request, sender identity, or request nature]
       G3[Normalize run context\nmap channel-specific fields into one internal contract]
       G4[Apply pre-run guardrails\nallow-from + ownership + scope + baseline tool policy]
       G5[Create normalized run envelope\nrequestId/runId + session context + policy + prompt]
