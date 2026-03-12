@@ -1,24 +1,234 @@
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Inter, SF Pro Text, Arial",
+    "fontSize": "15px",
+    "primaryColor": "#EAF2FF",
+    "primaryTextColor": "#0F172A",
+    "primaryBorderColor": "#3B82F6",
+    "lineColor": "#334155",
+    "secondaryColor": "#F1F5F9",
+    "tertiaryColor": "#EEF2FF",
+    "background": "#FFFFFF"
+  },
+  "flowchart": {
+    "curve": "basis",
+    "nodeSpacing": 40,
+    "rankSpacing": 45,
+    "padding": 16
+  }
+}}%%
+
 flowchart TD
-    U[User / Channel\nCLI • Local Web • Teams phase-2] --> G[1 Gateway Shell\nSession resolve • Request normalize • Health]
 
-    G --> O[2 Orchestration Core\nRun loop • Context build • Tool loop • Retry]
+    U[User]
 
-    O --> M[3 Memory + Session\nTranscript • MEMORY.md • Retrieval • Compaction]
-    M --> O
+    subgraph CH["**INPUT / CHANNEL LAYER**"]
+      subgraph CHR[Required now]
+        C1[CLI]
+        subgraph CH2[Phase-2 optional]
+          C2[Web App]
+          C3[Teams Bot]
+        end
+      end
+    end
 
-    O --> S[4 Skills Layer\nSkill match • SKILL.md inject]
-    S --> O
+    subgraph GW["**GATEWAY SHELL LAYER**"]
+      G1[Receive request payload]
+      subgraph GWR[Request payload required]
+        G1A[Payload details\nprompt text + channel + timestamp + attachment refs]
+        subgraph GW2[Phase-2 optional]
+          G1B[Additional payload details\nsender/account identity + thread/conversation ids + group routing metadata]
+        end
+      end
+      G2[Resolve session id and key\napply session-routing policy based on user new-session request, sender identity, or request nature]
+      subgraph GW3[Phase-2 optional]
+        G3[Normalize cross-channel metadata\nonly for multi-channel mode: channel, account, thread, group, target IDs]
+      end
+      subgraph GW4[Phase-2 optional]
+        G4[Channel/user access guardrails\ncheck cross-channel user access to tools and routing permissions]
+      end
+      G5[Create normalized run envelope\n- requestId and runId\n- session id and session key\n- prompt text\n- channel source\n- attachment refs if any\n- model/runtime overrides if provided\n- phase-1 assumption: all users can use all tools and send responsible requests]
+    end
 
-    O --> T[5 Tool Runtime\nread/write/exec/process\nPolicy • Boundary • Timeout]
-    T --> O
+    subgraph ORCH["**ORCHESTRATION LAYER**"]
+      O1[Receive run envelope and build transcript input\n- keep recent N turns raw\n- keep unresolved tasks and key tool outcomes\n- summarize older turns compactly\n- inject only relevant memory snippets]
+      O2[Load memory context via memory_search + memory_get\nsemantic retrieval over long-term and short-term memory]
+      O3[Resolve skill candidate]
+      DSK{Skill matched\nwith confidence?}
+      O4[Compose system prompt + runtime context\nworkspace/docs/channel capabilities]
+      O5[Build model payload and tool schema set]
+      DTL{Need tool action\nthis turn?}
+      O6[Dispatch local tool call]
+      O7[Normalize tool result\ntruncate/guard oversized output]
+      O8[Append tool result to conversation]
+      DLP{More tool calls\nrequired?}
+    end
 
-    O --> F[6 FredAI Adapter\nAuth • Schema map • Capability map\nError normalization]
+    subgraph TOOL["**TOOL RUNTIME LAYER**"]
+      T1[Validate tool input schema]
+      T2[Policy pipeline\nworkspace boundary + safe-bin + timeout]
+      T3[Execute tool read/write/exec/process]
+      T4[Return structured ToolResult or ToolError]
+    end
 
-    F --> API[(FredAI API)]
-    API --> F
+    subgraph FAD["**MODEL / AUTH LAYER (FREDAI ADAPTER)**"]
+      F1[Resolve auth profile/token]
+      F2[Resolve model capabilities\ntools/images/context]
+      DAU{Auth + capability\nvalid?}
+      F3[Translate to FredAI/OpenAI-compatible request]
+      F4[Normalize FredAI response/errors]
+      DRE{Retryable error\n429/5xx/timeout?}
+      F5[Backoff + retry attempt]
+      F6[Hard fail classify\n401/403/schema]
+    end
 
-    O --> C[7 Scheduler / Cron\nRecurring jobs • Retry • Run logs]
-    C --> O
+    subgraph FR["**EXTERNAL FREDAI LAYER**"]
+      API[(FredAI API)]
+    end
 
-    O --> D[8 Delivery + Multi-user Control\nReply route • Isolation • Idempotent send]
-    D --> U
+    subgraph MEM["**MEMORY / SESSION LAYER**"]
+      M0[Memory source model\nlong-term: MEMORY.md stores identity, purpose, mission, and topic index\nshort-term: daily memory files + recent deal memory]
+      M0N[Project note\ncontext engineering is the main challenge for this project\nthis memory flow is an initial version]
+      M1[Collect memory candidates\nMEMORY.md + memory/*.md + optional session transcripts]
+      M1B[Topic-index routing\nuse topic index to route retrieval to the right source set\nmemory docs + database docs + codebase docs]
+      M2[Run semantic retrieval\nvector + keyword hybrid search with relevance score]
+      M3[Read bounded snippets\nmemory_get selective lines only to control token size]
+      M4[Inject memory context into current run\nonly top relevant snippets]
+      M5[Persist new events\nuser + assistant + tool results]
+      M6[Update session store + transcript metadata\nusage/model/compaction counters]
+      M7[Compaction and summarization\nkeep recent detail, compress older context]
+      M8[Sync/index refresh\nwatch/interval/on-search updates for retriever]
+    end
+
+    subgraph SCH["**SCHEDULER / CRON LAYER**"]
+      S1[Timer trigger]
+      S2[Build scheduled task envelope]
+      S3[Invoke same gateway/orchestration path]
+      S4[Write run logs + failure streak]
+    end
+
+    subgraph DEL["**DELIVERY / MULTI-USER CONTROL LAYER**"]
+      D1[Build final response envelope]
+      D2[Authorization + session ownership check]
+      D3[Route reply to origin channel/thread]
+      D4[Idempotent delivery + retry transient send errors]
+    end
+
+    %% Entry
+    U -- "sends request" --> C1
+    U -. "sends request" .-> C2
+    U -. "sends request" .-> C3
+
+    C1 -- "forwards inbound message" --> G1
+    C2 -. "forwards inbound message" .-> G1
+    C3 -. "forwards inbound message" .-> G1
+
+    %% Gateway
+    G1 -- "extract raw payload fields" --> G1A
+    G1A -. "optional phase-2 metadata enrichment" .-> G1B
+    G1A -- "parsed payload object" --> G2
+    G2 -. "if multi-channel: normalize metadata" .-> G3
+    G3 -. "phase-2 channel/user access check" .-> G4
+    G4 -. "access-approved request" .-> G5
+    G2 -- "default path for now" --> G5
+    G5 -- "run envelope" --> O1
+
+    %% Orchestration prep
+    O1 -- "memory query intent" --> M1
+    M0 -- "define long-term vs short-term memory roles" --> M1
+    M0N -- "context-budget discipline" --> M3
+    M1 -- "candidate documents" --> M1B
+    M1B -- "source-routed candidate set" --> M2
+    M2 -- "ranked hits with scores" --> M3
+    M3 -- "bounded snippets" --> M4
+    M4 -- "retrieved memory context" --> O2
+    O2 -- "memory-aware context" --> O3
+    O3 -- "skill match score" --> DSK
+    DSK -- "yes: inject skill guidance" --> O4
+    DSK -- "no: continue base prompt" --> O4
+    O4 -- "composed prompt + context" --> O5
+    O5 -- "turn plan + tool candidates" --> DTL
+
+    %% Tool loop path
+    DTL -- "yes: execute local action" --> O6
+    O6 -- "tool call request" --> T1
+    T1 -- "validated arguments" --> T2
+    T2 -- "allowed execution plan" --> T3
+    T3 -- "raw output/exit status" --> T4
+    T4 -- "structured tool result" --> O7
+    O7 -- "guarded output block" --> O8
+    O8 -- "updated conversation state" --> DLP
+    DLP -- "yes: continue tool loop" --> O6
+
+    %% FredAI path after no tool needed or tool loop complete
+    DTL -- "no: call model" --> F1
+    DLP -- "no: call model for next reasoning turn" --> F1
+
+    %% FredAI adapter + boundary
+    F1 -- "active auth context" --> F2
+    F2 -- "capability check" --> DAU
+    DAU -- "yes: prepare request" --> F3
+    DAU -- "no: classify auth/capability failure" --> F6
+
+    F3 -- "INTO FredAI: model + messages + tools schema + generation params + auth headers" --> API
+    API -- "OUT OF FredAI: assistant text and/or tool_calls + usage + provider errors" --> F4
+
+    F4 -- "normalized response" --> DRE
+    DRE -- "yes: retry with backoff" --> F5
+    F5 -- "next attempt request" --> F3
+    DRE -- "no: response usable" --> DTC
+    F6 -- "non-retryable failure" --> D1
+
+    DTC{FredAI returned\ntool_calls?}
+    DTC -- "yes: execute local tools" --> O6
+    DTC -- "no: finalize assistant response" --> D1
+
+    %% Persist + delivery
+    D1 -- "final response payload" --> D2
+    D2 -- "authorized outbound context" --> D3
+    D3 -- "send message to target" --> D4
+    D4 -- "delivered response" --> U
+
+    D1 -- "write run events" --> M5
+    M5 -- "session updates" --> M6
+    M6 -- "context pressure signal" --> M7
+    M7 -- "compaction result" --> M6
+    M5 -- "mark index dirty" --> M8
+    M8 -- "retriever refreshed" --> M1
+
+    %% Scheduler integration
+    S1 -- "cron tick" --> S2
+    S2 -- "scheduled run envelope" --> S3
+    S3 -- "submit request" --> G1
+    S3 -- "record outcome" --> S4
+
+    %% styles
+    style CHR fill:#FFFFFF,stroke:#334155,stroke-width:2px
+    style CH2 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
+    style GWR fill:#FFFFFF,stroke:#334155,stroke-width:2px
+    style GW2 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
+    style GW3 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
+    style GW4 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
+    classDef user fill:#FFF7ED,stroke:#EA580C,stroke-width:1.5px,color:#7C2D12;
+    classDef channel fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E;
+    classDef phase2 fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 6 4,color:#334155;
+    classDef gateway fill:#EEF2FF,stroke:#4F46E5,stroke-width:1.5px,color:#312E81;
+    classDef orch fill:#ECFEFF,stroke:#0891B2,stroke-width:1.5px,color:#164E63;
+    classDef tool fill:#F0FDF4,stroke:#16A34A,stroke-width:1.5px,color:#14532D;
+    classDef fred fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#4C1D95;
+    classDef mem fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F;
+    classDef sched fill:#F8FAFC,stroke:#475569,stroke-width:1.5px,color:#334155;
+    classDef del fill:#FDF2F8,stroke:#DB2777,stroke-width:1.5px,color:#831843;
+
+    class U user;
+    class C1 channel;
+    class C2,C3 phase2;
+    class G1,G1A,G2,G5 gateway;
+    class G1B,G3,G4 phase2;
+    class O1,O2,O3,DSK,O4,O5,DTL,O6,O7,O8,DLP,DTC orch;
+    class T1,T2,T3,T4 tool;
+    class F1,F2,DAU,F3,F4,DRE,F5,F6,API fred;
+    class M0,M0N,M1,M1B,M2,M3,M4,M5,M6,M7,M8 mem;
+    class S1,S2,S3,S4 sched;
+    class D1,D2,D3,D4 del;
