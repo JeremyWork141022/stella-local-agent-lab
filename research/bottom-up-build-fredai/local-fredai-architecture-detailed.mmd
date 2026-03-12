@@ -23,7 +23,7 @@ flowchart TD
 
     U[User]
 
-    subgraph CH[Input / Channel Layer]
+    subgraph CH["**INPUT / CHANNEL LAYER**"]
       subgraph CHR[Required now]
         C1[CLI]
         subgraph CH2[Phase-2 optional]
@@ -33,7 +33,7 @@ flowchart TD
       end
     end
 
-    subgraph GW[Gateway Shell]
+    subgraph GW["**GATEWAY SHELL LAYER**"]
       G1[Receive request payload]
       subgraph GWR[Request payload required]
         G1A[Payload details\nprompt text + channel + timestamp + attachment refs]
@@ -51,7 +51,7 @@ flowchart TD
       G5[Create normalized run envelope\n- requestId and runId\n- session id and session key\n- prompt text\n- channel source\n- attachment refs if any\n- model/runtime overrides if provided\n- phase-1 assumption: all users can use all tools and send responsible requests]
     end
 
-    subgraph ORCH[Orchestration Core pi-embedded-runner equivalent]
+    subgraph ORCH["**ORCHESTRATION LAYER**"]
       O1[Load transcript history]
       O2[Load memory snippets\nMEMORY.md + daily memory retrieval]
       O3[Resolve skill candidate]
@@ -65,14 +65,14 @@ flowchart TD
       DLP{More tool calls\nrequired?}
     end
 
-    subgraph TOOL[Tool Runtime Layer]
+    subgraph TOOL["**TOOL RUNTIME LAYER**"]
       T1[Validate tool input schema]
       T2[Policy pipeline\nworkspace boundary + safe-bin + timeout]
       T3[Execute tool read/write/exec/process]
       T4[Return structured ToolResult or ToolError]
     end
 
-    subgraph FAD[Model/Auth Layer FredAI Adapter]
+    subgraph FAD["**MODEL / AUTH LAYER (FREDAI ADAPTER)**"]
       F1[Resolve auth profile/token]
       F2[Resolve model capabilities\ntools/images/context]
       DAU{Auth + capability\nvalid?}
@@ -83,24 +83,24 @@ flowchart TD
       F6[Hard fail classify\n401/403/schema]
     end
 
-    subgraph FR[External FredAI]
+    subgraph FR["**EXTERNAL FREDAI LAYER**"]
       API[(FredAI API)]
     end
 
-    subgraph MEM[Memory + Session Persistence]
+    subgraph MEM["**MEMORY / SESSION LAYER**"]
       M1[Persist events\nuser + assistant + tool]
       M2[Update session store\nusage/model/compaction metadata]
       M3[Compaction/summarization\nwhen context is large]
     end
 
-    subgraph SCH[Scheduler Cron Layer]
+    subgraph SCH["**SCHEDULER / CRON LAYER**"]
       S1[Timer trigger]
       S2[Build scheduled task envelope]
       S3[Invoke same gateway/orchestration path]
       S4[Write run logs + failure streak]
     end
 
-    subgraph DEL[Delivery + Multi-user Control]
+    subgraph DEL["**DELIVERY / MULTI-USER CONTROL LAYER**"]
       D1[Build final response envelope]
       D2[Authorization + session ownership check]
       D3[Route reply to origin channel/thread]
