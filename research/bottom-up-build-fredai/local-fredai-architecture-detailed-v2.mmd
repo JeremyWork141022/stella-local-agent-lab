@@ -55,11 +55,12 @@ flowchart TD
       O1[Receive run envelope and build transcript input\n- keep recent N turns raw\n- keep unresolved tasks and key tool outcomes\n- summarize older turns compactly\n- inject only relevant memory snippets]
       DRAG{LLM indicates RAG retrieval\nis needed now?}
       O2[Load memory context via memory_search + memory_get\nsemantic retrieval over long-term and short-term memory]
-      O3[Prepare allowed skill/tool set\nLLM decides what to call from provided options]
-      DSK{Skill matched\nwith confidence?}
-      O4[Compose system prompt + runtime context\nworkspace/docs/channel capabilities]
-      O5[Build model payload and tool schema set]
-      DTL{Need tool action\nthis turn?}
+      O3[Provide skill catalog + tool schemas to model\nno hard skill/tool choice before first LLM pass]
+      O4[Compose system prompt + runtime context\nidentity, rules, memory snippets, channel capabilities]
+      O5[Build first-pass model payload]
+      DSK2{LLM selected\na skill workflow?}
+      O4B[Apply selected skill instructions\nthen build follow-up payload]
+      DTL{LLM requested\ntool calls?}
       O6[Dispatch local tool call]
       O7[Normalize tool result\ntruncate/guard oversized output]
       O8[Append tool result to conversation]
@@ -139,7 +140,10 @@ flowchart TD
     G5 -- "run envelope" --> O1
 
     %% Orchestration prep
-    O1 -- "prepare baseline context" --> O3
+    O1 -- "prepare baseline context" --> O2
+    O2 -- "memory-enriched context" --> O3
+    O3 -- "model-ready catalog context" --> O4
+    O4 -- "first-pass prompt package" --> O5
     M0 -- "define long-term vs short-term memory roles" --> M1
     M0N -- "context-budget discipline" --> M3
     M1 -- "candidate documents" --> M1B
@@ -152,15 +156,8 @@ flowchart TD
     M2 -- "ranked hits with scores" --> M3
     M3 -- "bounded snippets" --> M4
     M4 -- "retrieved memory context" --> O2
-    O2 -- "memory-aware context" --> O3
-    O3 -- "skill match score" --> DSK
-    DSK -- "yes: inject skill guidance" --> O4
-    DSK -- "no: continue base prompt" --> O4
-    O4 -- "composed prompt + context" --> O5
-    O5 -- "turn plan + tool candidates" --> DTL
 
     %% Tool loop path
-    DTL -- "yes: execute local action" --> O6
     O6 -- "tool call request" --> T1
     T1 -- "validated arguments" --> T2
     T2 -- "allowed execution plan" --> T3
@@ -169,10 +166,7 @@ flowchart TD
     O7 -- "guarded output block" --> O8
     O8 -- "updated conversation state" --> DLP
     DLP -- "yes: continue tool loop" --> O6
-
-    %% FredAI path after no tool needed or tool loop complete
-    DTL -- "no: call model" --> F1
-    DLP -- "no: call model for next reasoning turn" --> F1
+    DLP -- "no: return tool-augmented context to model" --> F1
 
     %% FredAI adapter + boundary
     F1 -- "active auth context" --> F2
@@ -183,20 +177,23 @@ flowchart TD
     F3 -- "INTO FredAI: model + messages + tools schema + generation params + auth headers" --> API
     API -- "OUT OF FredAI: assistant text and/or tool_calls + usage + provider errors" --> F4
 
-    F4 -- "initial model response + intent" --> DRAG
-    DRAG -- "yes: request RAG from selected sources" --> M1
-    DRAG -- "no: continue without RAG" --> DRE
-    M4 -- "retrieved context for follow-up turn" --> O5
-    O5 -- "follow-up call with retrieved context" --> F1
     F4 -- "normalized response" --> DRE
     DRE -- "yes: retry with backoff" --> F5
     F5 -- "next attempt request" --> F3
-    DRE -- "no: response usable" --> DTC
-    F6 -- "non-retryable failure" --> D1
+    DRE -- "no: evaluate next action" --> DSK2
 
-    DTC{FredAI returned\ntool_calls?}
-    DTC -- "yes: execute local tools" --> O6
-    DTC -- "no: finalize assistant response" --> D1
+    DSK2 -- "yes: activate skill workflow" --> O4B
+    O4B -- "rebuild payload with selected skill" --> O5
+    O5 -- "call model" --> F1
+
+    DSK2 -- "no: evaluate retrieval need" --> DRAG
+    DRAG -- "yes: request RAG from selected sources" --> M1
+    M4 -- "retrieved context for follow-up turn" --> O5
+    DRAG -- "no: evaluate tool calls" --> DTL
+
+    DTL -- "yes: execute local tools" --> O6
+    DTL -- "no: finalize assistant response" --> D1
+    F6 -- "non-retryable failure" --> D1
 
     %% Persist + delivery
     D1 -- "final response payload" --> D2
@@ -240,7 +237,7 @@ flowchart TD
     class C2,C3 phase2;
     class G1,G1A,G2,G5 gateway;
     class G1B,G3,G4 phase2;
-    class O1,DRAG,O2,O3,DSK,O4,O5,DTL,O6,O7,O8,DLP,DTC orch;
+    class O1,DRAG,O2,O3,O4,O5,DSK2,O4B,DTL,O6,O7,O8,DLP orch;
     class T1,T2,T3,T4,TR1,TR2,TR3 tool;
     class F1,F2,DAU,F3,F4,DRE,F5,F6,API fred;
     class M0,M0N,M1,M1B,M2,M3,M4,M5,M6,M7,M8 mem;
