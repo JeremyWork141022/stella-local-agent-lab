@@ -24,18 +24,22 @@ flowchart TD
     U[User]
 
     subgraph CH[Input / Channel Layer]
-      C1[CLI]
-      subgraph CH2[Phase-2]
-        C2[Web App]
-        C3[Teams Bot]
+      subgraph CHR[Required now]
+        C1[CLI]
+        subgraph CH2[Phase-2 optional]
+          C2[Web App]
+          C3[Teams Bot]
+        end
       end
     end
 
     subgraph GW[Gateway Shell]
       G1[Receive request payload]
-      G1A[Payload details\nprompt text + channel + timestamp + attachment refs]
-      subgraph GW2[Phase-2]
-        G1B[Additional payload details\nsender/account identity + thread/conversation ids + group routing metadata]
+      subgraph GWR[Request payload required]
+        G1A[Payload details\nprompt text + channel + timestamp + attachment refs]
+        subgraph GW2[Phase-2 optional]
+          G1B[Additional payload details\nsender/account identity + thread/conversation ids + group routing metadata]
+        end
       end
       G2[Resolve session key and sessionId\nreuse if fresh, create only when required by reset/freshness policy]
       G3[Normalize run context\nmap channel-specific fields into one internal contract]
@@ -178,7 +182,9 @@ flowchart TD
     S3 -- "record outcome" --> S4
 
     %% styles
+    style CHR fill:#FFFFFF,stroke:#334155,stroke-width:2px
     style CH2 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
+    style GWR fill:#FFFFFF,stroke:#334155,stroke-width:2px
     style GW2 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
     classDef user fill:#FFF7ED,stroke:#EA580C,stroke-width:1.5px,color:#7C2D12;
     classDef channel fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E;
