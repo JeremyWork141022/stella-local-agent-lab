@@ -71,6 +71,9 @@ flowchart TD
       T2[Policy pipeline\nworkspace boundary + safe-bin + timeout]
       T3[Execute tool read/write/exec/process]
       T4[Return structured ToolResult or ToolError]
+      TR1[(RAG source\nCodebase folder)]
+      TR2[(RAG source\nDatabase folder)]
+      TR3[(RAG source\nDocumentation folder)]
     end
 
     subgraph FAD["**MODEL / AUTH LAYER (FREDAI ADAPTER)**"]
@@ -93,9 +96,6 @@ flowchart TD
       M0N[Project note\ncontext engineering is the main challenge for this project\nthis memory flow is an initial version]
       M1[Collect memory candidates\nMEMORY.md + memory/*.md + optional session transcripts]
       M1B[Topic-index routing\nuse topic index to route retrieval to the right source set]
-      R1[(RAG destination\nCodebase folder)]
-      R2[(RAG destination\nDatabase folder)]
-      R3[(RAG destination\nDocumentation folder)]
       M2[Run semantic retrieval\nvector + keyword hybrid search with relevance score]
       M3[Read bounded snippets\nmemory_get selective lines only to control token size]
       M4[Inject memory context into current run\nonly top relevant snippets]
@@ -145,12 +145,12 @@ flowchart TD
     M0 -- "define long-term vs short-term memory roles" --> M1
     M0N -- "context-budget discipline" --> M3
     M1 -- "candidate documents" --> M1B
-    M1B -- "route to codebase" --> R1
-    M1B -- "route to database" --> R2
-    M1B -- "route to docs" --> R3
-    R1 -- "source candidates" --> M2
-    R2 -- "source candidates" --> M2
-    R3 -- "source candidates" --> M2
+    M1B -- "route to codebase" --> TR1
+    M1B -- "route to database" --> TR2
+    M1B -- "route to docs" --> TR3
+    TR1 -- "RAG candidates" --> M2
+    TR2 -- "RAG candidates" --> M2
+    TR3 -- "RAG candidates" --> M2
     M2 -- "ranked hits with scores" --> M3
     M3 -- "bounded snippets" --> M4
     M4 -- "retrieved memory context" --> O2
@@ -238,8 +238,8 @@ flowchart TD
     class G1,G1A,G2,G5 gateway;
     class G1B,G3,G4 phase2;
     class O1,DRAG,O2,O3,DSK,O4,O5,DTL,O6,O7,O8,DLP,DTC orch;
-    class T1,T2,T3,T4 tool;
+    class T1,T2,T3,T4,TR1,TR2,TR3 tool;
     class F1,F2,DAU,F3,F4,DRE,F5,F6,API fred;
-    class M0,M0N,M1,M1B,R1,R2,R3,M2,M3,M4,M5,M6,M7,M8 mem;
+    class M0,M0N,M1,M1B,M2,M3,M4,M5,M6,M7,M8 mem;
     class S1,S2,S3,S4 sched;
     class D1,D2,D3,D4 del;
