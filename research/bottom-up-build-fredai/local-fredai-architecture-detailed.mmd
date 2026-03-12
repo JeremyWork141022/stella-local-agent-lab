@@ -24,16 +24,19 @@ flowchart TD
     U[User]
 
     subgraph CH[Input / Channel Layer]
-      C1[CLI phase-1]
-      subgraph CH2[Phase-2 Channels dotted frame]
-        C2[Web App phase-2]
-        C3[Teams Bot phase-2]
+      C1[CLI]
+      subgraph CH2[Phase-2]
+        C2[Web App]
+        C3[Teams Bot]
       end
     end
 
     subgraph GW[Gateway Shell]
       G1[Receive request payload]
-      G1A[Payload details\nphase-1: prompt text + channel + timestamp + attachment refs\nphase-2: sender/account identity + thread/conversation ids + group routing metadata]
+      G1A[Payload details\nprompt text + channel + timestamp + attachment refs]
+      subgraph GW2[Phase-2]
+        G1B[Additional payload details\nsender/account identity + thread/conversation ids + group routing metadata]
+      end
       G2[Resolve session key and sessionId\nreuse if fresh, create only when required by reset/freshness policy]
       G3[Normalize run context\nmap channel-specific fields into one internal contract]
       G4[Apply pre-run guardrails\nallow-from + ownership + scope + baseline tool policy]
@@ -97,16 +100,17 @@ flowchart TD
     end
 
     %% Entry
-    U -- "sends request phase-1" --> C1
-    U -. "sends request phase-2" .-> C2
-    U -. "sends request phase-2" .-> C3
+    U -- "sends request" --> C1
+    U -. "sends request" .-> C2
+    U -. "sends request" .-> C3
 
-    C1 -- "forwards inbound message phase-1" --> G1
-    C2 -. "forwards inbound message phase-2" .-> G1
-    C3 -. "forwards inbound message phase-2" .-> G1
+    C1 -- "forwards inbound message" --> G1
+    C2 -. "forwards inbound message" .-> G1
+    C3 -. "forwards inbound message" .-> G1
 
     %% Gateway
     G1 -- "extract raw payload fields" --> G1A
+    G1A -. "optional phase-2 metadata enrichment" .-> G1B
     G1A -- "parsed payload object" --> G2
     G2 -- "resolved session identifiers" --> G3
     G3 -- "normalized context metadata" --> G4
@@ -175,6 +179,7 @@ flowchart TD
 
     %% styles
     style CH2 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
+    style GW2 fill:#FFFFFF,stroke:#94A3B8,stroke-width:2px,stroke-dasharray: 8 6
     classDef user fill:#FFF7ED,stroke:#EA580C,stroke-width:1.5px,color:#7C2D12;
     classDef channel fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E;
     classDef phase2 fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,stroke-dasharray: 6 4,color:#334155;
@@ -190,6 +195,7 @@ flowchart TD
     class C1 channel;
     class C2,C3 phase2;
     class G1,G1A,G2,G3,G4,G5 gateway;
+    class G1B phase2;
     class O1,O2,O3,DSK,O4,O5,DTL,O6,O7,O8,DLP,DTC orch;
     class T1,T2,T3,T4 tool;
     class F1,F2,DAU,F3,F4,DRE,F5,F6,API fred;
