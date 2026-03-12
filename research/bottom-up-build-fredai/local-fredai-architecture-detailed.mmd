@@ -53,7 +53,7 @@ flowchart TD
 
     subgraph ORCH["**ORCHESTRATION LAYER**"]
       O1[Receive run envelope and build transcript input\n- keep recent N turns raw\n- keep unresolved tasks and key tool outcomes\n- summarize older turns compactly\n- inject only relevant memory snippets]
-      O2[Load memory snippets\nMEMORY.md + daily memory retrieval]
+      O2[Load memory context via memory_search + memory_get\nsemantic retrieval over long-term and short-term memory]
       O3[Resolve skill candidate]
       DSK{Skill matched\nwith confidence?}
       O4[Compose system prompt + runtime context\nworkspace/docs/channel capabilities]
@@ -88,9 +88,15 @@ flowchart TD
     end
 
     subgraph MEM["**MEMORY / SESSION LAYER**"]
-      M1[Persist events\nuser + assistant + tool]
-      M2[Update session store\nusage/model/compaction metadata]
-      M3[Compaction/summarization\nwhen context is large]
+      M0[Memory source model\nlong-term: MEMORY.md stores identity, purpose, mission, and topic index\nshort-term: daily memory files + recent deal memory]
+      M1[Collect memory candidates\nMEMORY.md + memory/*.md + optional session transcripts]
+      M2[Run semantic retrieval\nvector + keyword hybrid search with relevance score]
+      M3[Read bounded snippets\nmemory_get selective lines only to control token size]
+      M4[Inject memory context into current run\nonly top relevant snippets]
+      M5[Persist new events\nuser + assistant + tool results]
+      M6[Update session store + transcript metadata\nusage/model/compaction counters]
+      M7[Compaction and summarization\nkeep recent detail, compress older context]
+      M8[Sync/index refresh\nwatch/interval/on-search updates for retriever]
     end
 
     subgraph SCH["**SCHEDULER / CRON LAYER**"]
@@ -127,8 +133,13 @@ flowchart TD
     G5 -- "run envelope" --> O1
 
     %% Orchestration prep
-    O1 -- "recent transcript turns" --> O2
-    O2 -- "retrieved memory context" --> O3
+    O1 -- "memory query intent" --> M1
+    M0 -- "define long-term vs short-term memory roles" --> M1
+    M1 -- "candidate documents" --> M2
+    M2 -- "ranked hits with scores" --> M3
+    M3 -- "bounded snippets" --> M4
+    M4 -- "retrieved memory context" --> O2
+    O2 -- "memory-aware context" --> O3
     O3 -- "skill match score" --> DSK
     DSK -- "yes: inject skill guidance" --> O4
     DSK -- "no: continue base prompt" --> O4
@@ -175,10 +186,12 @@ flowchart TD
     D3 -- "send message to target" --> D4
     D4 -- "delivered response" --> U
 
-    D1 -- "write run events" --> M1
-    M1 -- "session updates" --> M2
-    M2 -- "context pressure signal" --> M3
-    M3 -- "compaction result" --> M2
+    D1 -- "write run events" --> M5
+    M5 -- "session updates" --> M6
+    M6 -- "context pressure signal" --> M7
+    M7 -- "compaction result" --> M6
+    M5 -- "mark index dirty" --> M8
+    M8 -- "retriever refreshed" --> M1
 
     %% Scheduler integration
     S1 -- "cron tick" --> S2
@@ -212,6 +225,6 @@ flowchart TD
     class O1,O2,O3,DSK,O4,O5,DTL,O6,O7,O8,DLP,DTC orch;
     class T1,T2,T3,T4 tool;
     class F1,F2,DAU,F3,F4,DRE,F5,F6,API fred;
-    class M1,M2,M3 mem;
+    class M0,M1,M2,M3,M4,M5,M6,M7,M8 mem;
     class S1,S2,S3,S4 sched;
     class D1,D2,D3,D4 del;
