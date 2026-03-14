@@ -1,0 +1,11 @@
+{
+  "name": "real-building-local-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "cli": "node src/cli/fred-cli.js",
+    "web": "node src/web/server.js"
+  }
+}
