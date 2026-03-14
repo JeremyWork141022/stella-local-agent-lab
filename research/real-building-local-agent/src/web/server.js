@@ -2,7 +2,8 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { fetchHistory, sendChat } from "../gateway-layer/chat-gateway-service.js";
+import { fetchHistory } from "../gateway-layer/chat-gateway-service.js";
+import { orchestrateChatSync } from "../orchestration-layer/run-orchestrator.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -46,7 +47,7 @@ function createServer(options = {}) {
           sendJson(res, 400, { error: "message required" });
           return;
         }
-        const result = await sendChat(
+        const result = orchestrateChatSync(
           {
             sessionKey,
             message,
@@ -59,6 +60,7 @@ function createServer(options = {}) {
             timeoutMs: typeof body.timeoutMs === "number" ? body.timeoutMs : undefined,
           },
           gatewayAuth,
+          { workspaceDir: process.cwd() },
         );
         sendJson(res, 200, result);
         return;

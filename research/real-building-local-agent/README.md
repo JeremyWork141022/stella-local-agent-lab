@@ -1,10 +1,11 @@
 # Real Building Local Agent
 
-This project is a practical starter for your **real local agent build**, with three implemented layers:
+This project is a practical starter for your **real local agent build**, with four implemented layers/components:
 
 1. **Gateway Layer** (run envelope + session routing + payload normalization)
-2. **CLI interface** (Gateway-native)
-3. **Web interface** (HTTP backend + browser UI)
+2. **Orchestration Layer** (context build + memory + system prompt sections + execution trace)
+3. **CLI interface** (Gateway-native)
+4. **Web interface** (HTTP backend + browser UI)
 
 It intentionally follows OpenClaw's current architecture style:
 - use `openclaw gateway call ... --json`
@@ -19,15 +20,18 @@ It intentionally follows OpenClaw's current architecture style:
 research/real-building-local-agent/
   package.json
   src/
-    lib/gateway-cli.js              # Low-level Gateway RPC wrapper
-    gateway-layer/run-envelope.js   # Gateway-layer normalization + envelope
-    gateway-layer/chat-gateway-service.js # Gateway-layer service for chat/history
-    cli/fred-cli.js                 # CLI app
-    web/server.js                   # Web backend
-    web/public/index.html           # Web UI
+    lib/gateway-cli.js                     # Low-level Gateway RPC wrapper
+    gateway-layer/run-envelope.js          # Gateway-layer normalization + envelope
+    gateway-layer/chat-gateway-service.js  # Gateway-layer service for chat/history
+    orchestration-layer/context-builder.js # Transcript + memory context build
+    orchestration-layer/run-orchestrator.js# Orchestration run execution
+    cli/fred-cli.js                        # CLI app
+    web/server.js                          # Web backend
+    web/public/index.html                  # Web UI
   test/
     gateway-cli.test.js
     gateway-layer.test.js
+    orchestration-layer.test.js
     web-server.test.js
 ```
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import process from "node:process";
-import { fetchHistorySync, sendChatSync } from "../gateway-layer/chat-gateway-service.js";
+import { fetchHistorySync } from "../gateway-layer/chat-gateway-service.js";
+import { orchestrateChatSync } from "../orchestration-layer/run-orchestrator.js";
 
 function parseArgs(argv) {
   const out = {
@@ -61,7 +62,7 @@ function main() {
     return;
   }
 
-  const result = sendChatSync(
+  const result = orchestrateChatSync(
     {
       sessionKey: args.sessionKey,
       message: args.message,
@@ -74,6 +75,9 @@ function main() {
       timeoutMs: args.timeoutMs,
     },
     auth,
+    {
+      workspaceDir: process.cwd(),
+    },
   );
   console.log(JSON.stringify(result, null, 2));
 }
