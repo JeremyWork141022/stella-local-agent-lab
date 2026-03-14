@@ -2,7 +2,7 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { callGateway, buildChatSendParams } from "../lib/gateway-cli.js";
+import { fetchHistory, sendChat } from "../gateway-layer/chat-gateway-service.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -46,14 +46,20 @@ function createServer(options = {}) {
           sendJson(res, 400, { error: "message required" });
           return;
         }
-        const params = buildChatSendParams({
-          sessionKey,
-          message,
-          thinking: body.thinking,
-          deliver: Boolean(body.deliver),
-          timeoutMs: typeof body.timeoutMs === "number" ? body.timeoutMs : undefined,
-        });
-        const result = await callGateway("chat.send", params, gatewayAuth);
+        const result = await sendChat(
+          {
+            sessionKey,
+            message,
+            channelSource: "web",
+            userRequestedNewSession: Boolean(body.newSession),
+            senderIdentity: body.senderIdentity,
+            requestNature: body.requestNature,
+            thinking: body.thinking,
+            deliver: Boolean(body.deliver),
+            timeoutMs: typeof body.timeoutMs === "number" ? body.timeoutMs : undefined,
+          },
+          gatewayAuth,
+        );
         sendJson(res, 200, result);
         return;
       }
@@ -62,11 +68,7 @@ function createServer(options = {}) {
         const body = await readJsonBody(req);
         const sessionKey = body.sessionKey || "fred:web";
         const limit = Number.isFinite(body.limit) ? body.limit : 30;
-        const result = await callGateway(
-          "chat.history",
-          { sessionKey, limit },
-          gatewayAuth,
-        );
+        const result = await fetchHistory({ sessionKey, limit }, gatewayAuth);
         sendJson(res, 200, result);
         return;
       }

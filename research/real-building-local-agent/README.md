@@ -1,9 +1,10 @@
 # Real Building Local Agent
 
-This project is a practical starter for your **real local agent build**, with two interfaces:
+This project is a practical starter for your **real local agent build**, with three implemented layers:
 
-1. **CLI interface** (Gateway-native)
-2. **Web interface** (HTTP backend + browser UI)
+1. **Gateway Layer** (run envelope + session routing + payload normalization)
+2. **CLI interface** (Gateway-native)
+3. **Web interface** (HTTP backend + browser UI)
 
 It intentionally follows OpenClaw's current architecture style:
 - use `openclaw gateway call ... --json`
@@ -18,12 +19,15 @@ It intentionally follows OpenClaw's current architecture style:
 research/real-building-local-agent/
   package.json
   src/
-    lib/gateway-cli.js      # Gateway RPC wrapper
-    cli/fred-cli.js         # CLI app
-    web/server.js           # Web backend
-    web/public/index.html   # Web UI
+    lib/gateway-cli.js              # Low-level Gateway RPC wrapper
+    gateway-layer/run-envelope.js   # Gateway-layer normalization + envelope
+    gateway-layer/chat-gateway-service.js # Gateway-layer service for chat/history
+    cli/fred-cli.js                 # CLI app
+    web/server.js                   # Web backend
+    web/public/index.html           # Web UI
   test/
     gateway-cli.test.js
+    gateway-layer.test.js
     web-server.test.js
 ```
 
@@ -60,6 +64,8 @@ Send a message:
 
 ```bash
 npm run cli -- --session fred:main --message "Hello Fred"
+npm run cli -- --session fred:main --message "New conversation" --new-session
+npm run cli -- --session fred:main --message "From sender profile" --sender jeremy --nature planning
 ```
 
 Fetch history:
