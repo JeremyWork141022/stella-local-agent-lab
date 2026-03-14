@@ -19,6 +19,8 @@ Add an explicit orchestration layer, as close as practical to OpenClaw patterns:
 
 ## Files added
 
+> Update: Added explicit tool availability policy module to mimic OpenClaw's runtime-side tool allow/deny stage before model tool calls.
+
 1. `src/orchestration-layer/context-builder.js`
    - `scoreSnippet(query, snippet)`
    - `loadMemoryCandidates(workspaceDir)`

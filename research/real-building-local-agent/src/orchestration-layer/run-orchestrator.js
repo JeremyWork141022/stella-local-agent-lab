@@ -5,6 +5,7 @@ import {
   normalizeHistoryMessages,
   composeSystemPromptSections,
 } from "./context-builder.js";
+import { getDefaultToolCatalog, resolveAvailableTools } from "./tool-policy.js";
 
 const DEFAULT_BASE_IDENTITY =
   "You are Fred local agent. Be precise, safe, and action-oriented. Use tools deliberately.";
@@ -40,10 +41,20 @@ export function orchestrateChatSync(input, gatewayOptions = {}, opts = {}) {
     memorySnippets,
   });
 
+  const toolCatalog = getDefaultToolCatalog();
+  const toolAvailability = resolveAvailableTools({
+    catalog: toolCatalog,
+    allowAllTools: true,
+    requestedTools: input.requestedTools,
+    denyTools: input.denyTools,
+  });
+
   const contextPackage = {
     transcript,
     memorySnippets,
     systemPromptSections,
+    availableTools: toolAvailability.availableTools,
+    toolPolicy: toolAvailability.policy,
     userPrompt: runEnvelope.promptText,
   };
 

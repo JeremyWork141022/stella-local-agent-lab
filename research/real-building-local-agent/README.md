@@ -4,8 +4,9 @@ This project is a practical starter for your **real local agent build**, with fo
 
 1. **Gateway Layer** (run envelope + session routing + payload normalization)
 2. **Orchestration Layer** (context build + memory + system prompt sections + execution trace)
-3. **CLI interface** (Gateway-native)
-4. **Web interface** (HTTP backend + browser UI)
+3. **Tool Availability Policy** (OpenClaw-style runtime-side allow/deny before model tool calls)
+4. **CLI interface** (Gateway-native)
+5. **Web interface** (HTTP backend + browser UI)
 
 It intentionally follows OpenClaw's current architecture style:
 - use `openclaw gateway call ... --json`
@@ -24,6 +25,7 @@ research/real-building-local-agent/
     gateway-layer/run-envelope.js          # Gateway-layer normalization + envelope
     gateway-layer/chat-gateway-service.js  # Gateway-layer service for chat/history
     orchestration-layer/context-builder.js # Transcript + memory context build
+    orchestration-layer/tool-policy.js     # Tool catalog + runtime allow/deny policy
     orchestration-layer/run-orchestrator.js# Orchestration run execution
     cli/fred-cli.js                        # CLI app
     web/server.js                          # Web backend
@@ -32,6 +34,7 @@ research/real-building-local-agent/
     gateway-cli.test.js
     gateway-layer.test.js
     orchestration-layer.test.js
+    tool-policy.test.js
     web-server.test.js
 ```
 
