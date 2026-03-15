@@ -1,5 +1,4 @@
-import { readFileSync, existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { localMemorySearch, localMemoryGet } from "../memory-layer/index.js";
 
 function tokenize(text) {
   return String(text || "")
@@ -19,40 +18,38 @@ export function scoreSnippet(query, snippet) {
 }
 
 export function loadMemoryCandidates(workspaceDir) {
-  const out = [];
-  const memoryRoot = join(workspaceDir, "MEMORY.md");
-  if (existsSync(memoryRoot)) {
-    out.push({ path: "MEMORY.md", text: readFileSync(memoryRoot, "utf8") });
-  }
-
-  const memoryDir = join(workspaceDir, "memory");
-  if (existsSync(memoryDir)) {
-    for (const name of readdirSync(memoryDir)) {
-      if (!name.endsWith(".md")) continue;
-      const abs = join(memoryDir, name);
-      out.push({ path: `memory/${name}`, text: readFileSync(abs, "utf8") });
-    }
-  }
-  return out;
+  // Compatibility helper: returns search results in candidate-like format.
+  const res = localMemorySearch({ query: "memory", maxResults: 50, minScore: 0 }, { workspaceDir });
+  return (res.results || []).map((r) => ({ path: r.path, text: r.snippet || "" }));
 }
 
 export function buildMemoryContext(params) {
   const { query, workspaceDir, maxSnippets = 4, maxCharsPerSnippet = 500 } = params;
-  const candidates = loadMemoryCandidates(workspaceDir);
 
-  const ranked = candidates
-    .map((entry) => {
-      const compact = entry.text.replace(/\s+/g, " ").trim();
-      const snippet = compact.slice(0, maxCharsPerSnippet);
-      return {
-        path: entry.path,
-        score: scoreSnippet(query, snippet),
-        snippet,
-      };
-    })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, maxSnippets);
+  const search = localMemorySearch(
+    { query, maxResults: maxSnippets, minScore: 0 },
+    { workspaceDir },
+  );
+
+  const ranked = [];
+  for (const hit of search.results || []) {
+    const block = localMemoryGet(
+      {
+        path: hit.path,
+        from: hit.from || 1,
+        lines: 12,
+      },
+      { workspaceDir },
+    );
+    const compact = String(block.text || "").replace(/\s+/g, " ").trim().slice(0, maxCharsPerSnippet);
+    ranked.push({
+      path: hit.path,
+      score: hit.score,
+      snippet: compact,
+      from: hit.from,
+      to: hit.to,
+    });
+  }
 
   return ranked;
 }

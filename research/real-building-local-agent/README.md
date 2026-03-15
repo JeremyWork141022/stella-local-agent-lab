@@ -3,10 +3,11 @@
 This project is a practical starter for your **real local agent build**, with four implemented layers/components:
 
 1. **Gateway Layer** (run envelope + session routing + payload normalization)
-2. **Orchestration Layer** (context build + memory + system prompt sections + execution trace)
-3. **Tool Availability Policy** (OpenClaw-style runtime-side allow/deny before model tool calls)
-4. **CLI interface** (Gateway-native)
-5. **Web interface** (HTTP backend + browser UI)
+2. **Memory Layer Interfaces** (`memory_search` + `memory_get` local contracts)
+3. **Orchestration Layer** (context build + memory + system prompt sections + execution trace)
+4. **Tool Availability Policy** (OpenClaw-style runtime-side allow/deny before model tool calls)
+5. **CLI interface** (Gateway-native)
+6. **Web interface** (HTTP backend + browser UI)
 
 It intentionally follows OpenClaw's current architecture style:
 - use `openclaw gateway call ... --json`
@@ -24,6 +25,10 @@ research/real-building-local-agent/
     lib/gateway-cli.js                     # Low-level Gateway RPC wrapper
     gateway-layer/run-envelope.js          # Gateway-layer normalization + envelope
     gateway-layer/chat-gateway-service.js  # Gateway-layer service for chat/history
+    memory-layer/contracts.js              # memory_search/get contract normalization
+    memory-layer/memory-search.js          # local memory_search implementation
+    memory-layer/memory-get.js             # local memory_get implementation
+    memory-layer/index.js                  # memory-layer exports
     orchestration-layer/context-builder.js # Transcript + memory context build
     orchestration-layer/tool-policy.js     # Tool catalog + runtime allow/deny policy
     orchestration-layer/run-orchestrator.js# Orchestration run execution
@@ -33,6 +38,7 @@ research/real-building-local-agent/
   test/
     gateway-cli.test.js
     gateway-layer.test.js
+    memory-layer.test.js
     orchestration-layer.test.js
     tool-policy.test.js
     web-server.test.js
