@@ -1,5 +1,6 @@
 import { createNormalizedRunEnvelope } from "../gateway-layer/run-envelope.js";
-import { fetchHistorySync, sendChatSync } from "../gateway-layer/chat-gateway-service.js";
+import { fetchHistorySync } from "../gateway-layer/chat-gateway-service.js";
+import { sendLlmApiRequestSync } from "../gateway-layer/llm-api-bridge.js";
 import {
   buildMemoryContext,
   normalizeHistoryMessages,
@@ -58,24 +59,21 @@ export function orchestrateChatSync(input, gatewayOptions = {}, opts = {}) {
     userPrompt: runEnvelope.promptText,
   };
 
-  // Phase-1 orchestration execution: gateway layer send. Keep trace explicit.
-  const execution = sendChatSync(
-    {
-      ...input,
-      sessionKey: runEnvelope.sessionKey,
-      message: runEnvelope.promptText,
-      channelSource: runEnvelope.channelSource,
-    },
-    gatewayOptions,
-  );
+  const orchestrated = {
+    runEnvelope,
+    contextPackage,
+  };
+
+  // Gateway bridge execution: pass full orchestration output into LLM API request.
+  const execution = sendLlmApiRequestSync(orchestrated, gatewayOptions);
 
   return {
     layer: "orchestration",
     runEnvelope,
     contextPackage,
     executionPlan: {
-      strategy: "prepare_context_then_chat_send",
-      usedGatewayMethod: execution.gatewayMethod,
+      strategy: "prepare_context_then_gateway_llm_api",
+      usedGatewayEndpoint: execution.endpoint,
     },
     gateway: execution,
   };

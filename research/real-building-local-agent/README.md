@@ -10,8 +10,8 @@ This project is a practical starter for your **real local agent build**, with fo
 6. **Web interface** (HTTP backend + browser UI)
 
 It intentionally follows OpenClaw's current architecture style:
-- use `openclaw gateway call ... --json`
-- call WebSocket chat methods through Gateway RPC (`chat.send`, `chat.history`)
+- use `openclaw gateway call ... --json` for RPC paths
+- use Gateway OpenAI-compatible endpoint (`/v1/chat/completions`) for orchestration->LLM bridge
 - keep sessionKey-based conversation continuity
 
 ---
@@ -25,6 +25,7 @@ research/real-building-local-agent/
     lib/gateway-cli.js                     # Low-level Gateway RPC wrapper
     gateway-layer/run-envelope.js          # Gateway-layer normalization + envelope
     gateway-layer/chat-gateway-service.js  # Gateway-layer service for chat/history
+    gateway-layer/llm-api-bridge.js        # Full orchestration output -> /v1/chat/completions bridge
     memory-layer/contracts.js              # memory_search/get contract normalization
     memory-layer/memory-search.js          # local memory_search implementation
     memory-layer/memory-get.js             # local memory_get implementation
@@ -38,6 +39,7 @@ research/real-building-local-agent/
   test/
     gateway-cli.test.js
     gateway-layer.test.js
+    llm-api-bridge.test.js
     memory-layer.test.js
     orchestration-layer.test.js
     tool-policy.test.js
