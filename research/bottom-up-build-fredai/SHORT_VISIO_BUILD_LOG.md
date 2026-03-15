@@ -15,6 +15,8 @@ Create a much shorter, Visio-native architecture version based on final v3 flow.
 - Reduced to core pipeline only
 - Kept one decision split for tool loop
 - Included scheduler as side trigger
+- Added explicit memory context box and orchestration RAG top-K step
+- Added feedback edge: Delivery -> Memory persistence
 - Collapsed phase details to keep import clean and editable in Visio Data Visualizer
 
 ## Import in Visio

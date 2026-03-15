@@ -1,12 +1,62 @@
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Inter, Arial",
+    "fontSize": "14px",
+    "lineColor": "#334155",
+    "primaryTextColor": "#0f172a",
+    "background": "#ffffff"
+  },
+  "flowchart": {
+    "curve": "basis",
+    "nodeSpacing": 38,
+    "rankSpacing": 46,
+    "padding": 14
+  }
+}}%%
+
 flowchart TD
-  U[User] --> CH[Channels: CLI now, WebApp+Teams phase2]
-  CH --> GW[Gateway: normalize request and resolve session]
-  GW --> OR1[Orchestration: build context from transcript + memory]
-  OR1 --> OR2[Orchestration: select allowed tools and skill guidance]
-  OR2 --> LLM[Call FredAI LLM API]
-  LLM --> DEC{LLM requests tool call?}
-  DEC -- yes --> TR[Tool Runtime executes allowed tools]
-  TR --> LLM
-  DEC -- no --> DL[Delivery routes final response]
-  DL --> U
-  CR[Cron Scheduler] --> GW
+  U[User]
+  CH[Channels\nCLI now, WebApp+Teams phase2]
+  GW[Gateway Layer\nnormalize request + resolve session]
+
+  OR1[Orchestration Layer\nbuild request context package]
+  OR2[RAG retrieval in orchestration\nquery memory sources, rank, keep top-K snippets]
+  OR3[Assemble LLM payload\nsystem + selected context + user request]
+
+  LLM[FredAI LLM API]
+  DEC{LLM requests tool call?}
+  TR[Tool Runtime\nexecute allowed tools + return results]
+  DL[Delivery Layer\nroute final response to user]
+
+  M[Memory Context Sources used for each request\n- last up to 30 transcript messages\n- codebase knowledge source\n- document base knowledge source\n- long-term MEMORY.md\n- daily memory_yy/mm.md\n- retrieval via RAG + top-K selection]
+
+  CR[Cron Scheduler]
+
+  U --> CH --> GW --> OR1 --> OR2 --> OR3 --> LLM --> DEC
+  DEC -- yes --> TR --> LLM
+  DEC -- no --> DL --> U
+
+  M --> OR2
+  DL -->|persist final response and run outcomes| M
+  CR --> GW
+
+  classDef user fill:#FFF7ED,stroke:#EA580C,stroke-width:1.6px,color:#7C2D12;
+  classDef channel fill:#F0F9FF,stroke:#0284C7,stroke-width:1.6px,color:#0C4A6E;
+  classDef gateway fill:#EEF2FF,stroke:#4F46E5,stroke-width:1.6px,color:#312E81;
+  classDef orch fill:#ECFEFF,stroke:#0891B2,stroke-width:1.6px,color:#164E63;
+  classDef llm fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.6px,color:#4C1D95;
+  classDef tool fill:#F0FDF4,stroke:#16A34A,stroke-width:1.6px,color:#14532D;
+  classDef delivery fill:#FDF2F8,stroke:#DB2777,stroke-width:1.6px,color:#831843;
+  classDef memory fill:#FFFBEB,stroke:#D97706,stroke-width:1.8px,color:#78350F;
+  classDef sched fill:#F8FAFC,stroke:#475569,stroke-width:1.6px,color:#334155;
+
+  class U user;
+  class CH channel;
+  class GW gateway;
+  class OR1,OR2,OR3 orch;
+  class LLM,DEC llm;
+  class TR tool;
+  class DL delivery;
+  class M memory;
+  class CR sched;
