@@ -1,0 +1,63 @@
+%%{init: {
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Inter, Arial",
+    "fontSize": "14px",
+    "background": "#ffffff",
+    "lineColor": "#334155"
+  },
+  "flowchart": {
+    "curve": "basis",
+    "nodeSpacing": 36,
+    "rankSpacing": 40,
+    "padding": 12
+  }
+}}%%
+
+flowchart TD
+
+  IN[Input to orchestrateChatSync\nsessionKey message channelSource\nuserRequestedNewSession senderIdentity requestNature\nthinking deliver timeoutMs] --> E1
+
+  subgraph GW[Gateway Layer run-envelope.js]
+    E1[createNormalizedRunEnvelope]
+    E1A[sanitizeMessageInput\n- NFC normalize\n- strip control chars\n- reject null-byte/empty]
+    E1B[resolveSessionIdAndKey\npolicy order\nfirst new-session\nthen senderIdentity\nthen requestNature\nelse base default key]
+    E1C[Build envelope\nrequestId, runId, sessionId, sessionKey,\npromptText, channelSource, attachmentRefs,\nmodel/runtime overrides, phase1Assumptions, createdAt]
+  end
+
+  subgraph ORCH[Orchestration Layer run-orchestrator.js]
+    O0{envelope ok?}
+    OERR[throw error]
+    O1[fetchHistorySync\nchat.historysessionKey, limit=30 default]
+    O2[normalizeHistoryMessages\nkeep most recent maxTranscriptTurns=10 default]
+
+    O3[buildMemoryContextquery=promptText]
+    O3A[loadMemoryCandidatesworkspaceDir\nreads MEMORY.md + memory/*.md]
+    O3B[scoreSnippetquery,snippet\nlexical score over compact snippet]
+    O3C[rank + filter + topK\nmaxSnippets=4 default\nmaxCharsPerSnippet=500 default]
+
+    O4[composeSystemPromptSections\nidentity + policy + memorySource:path+snippet]
+
+    O5[getDefaultToolCatalog]
+    O6[resolveAvailableTools\nallowAllTools=true default\napply denyTools/requestedTools]
+
+    O7[contextPackage\ntranscript, memorySnippets, systemPromptSections,\navailableTools, toolPolicy, userPrompt]
+
+    O8[sendChatSync via gateway-layer\nmap envelope -> chat.send params\nsessionKey,message,idempotencyKey,deliver,thinking?,timeoutMs?]
+
+    OUT[Orchestrator Output\nlayer runEnvelope contextPackage\nexecutionPlan gateway method params result]
+  end
+
+  E1 --> E1A --> E1B --> E1C --> O0
+  O0 -- no --> OERR
+  O0 -- yes --> O1 --> O2 --> O3
+  O3 --> O3A --> O3B --> O3C --> O4
+  O4 --> O5 --> O6 --> O7 --> O8 --> OUT
+
+  classDef gw fill:#EEF2FF,stroke:#4F46E5,color:#312E81;
+  classDef orch fill:#ECFEFF,stroke:#0891B2,color:#164E63;
+  classDef io fill:#FFF7ED,stroke:#EA580C,color:#7C2D12;
+
+  class E1,E1A,E1B,E1C gw;
+  class O0,OERR,O1,O2,O3,O3A,O3B,O3C,O4,O5,O6,O7,O8 orch;
+  class IN,OUT io;
