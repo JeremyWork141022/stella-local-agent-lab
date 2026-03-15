@@ -1,0 +1,12 @@
+Process Step ID,Process Step Description,Next Step ID,Connector Label,Function
+U1,User sends request,CH1,request,User
+CH1,Channel entry CLI now WebApp and Teams in phase2,GW1,forward,Channel
+GW1,Gateway normalize request and resolve session,OR1,run envelope,Gateway
+OR1,Orchestrator builds context from transcript and memory,OR2,context ready,Orchestration
+OR2,Select allowed tools and skill guidance,LLM1,model payload,Orchestration
+LLM1,Call FredAI model,FDEC,model response,Model
+FDEC,FredAI asks tools question,TR1,yes tool call,Decision
+FDEC,FredAI asks tools question,DL1,no tool call,Decision
+TR1,Tool runtime executes allowed tools,LLM1,tool results,Tool Runtime
+DL1,Delivery layer formats and routes reply,U1,response delivered,Delivery
+CR1,Cron scheduler triggers background runs,GW1,scheduled run,Scheduler
