@@ -33,13 +33,22 @@ flowchart TD
 
   CR[Cron Scheduler]
 
-  U --> CH --> GW --> OR1 --> OR2 --> OR3 --> LLM --> DEC
-  DEC -- yes --> TR --> LLM
-  DEC -- no --> DL --> U
+  U -->|user request text and metadata| CH
+  CH -->|normalized inbound event| GW
+  GW -->|run envelope session key request id| OR1
+  OR1 -->|memory query intent + context constraints| OR2
+  OR2 -->|top-K snippets with source citations| OR3
+  OR3 -->|llm request body messages tools settings| LLM
+  LLM -->|assistant output including tool call intent| DEC
 
-  M --> OR2
+  DEC --|yes tool call spec name args|--> TR
+  TR -->|tool results errors artifacts| LLM
+  DEC --|no final assistant response|--> DL
+  DL -->|final response routed to user| U
+
+  M -->|memory candidates transcript docs codebase| OR2
   DL -->|persist final response and run outcomes| M
-  CR --> GW
+  CR -->|scheduled trigger event| GW
 
   classDef user fill:#FFF7ED,stroke:#EA580C,stroke-width:1.6px,color:#7C2D12;
   classDef channel fill:#F0F9FF,stroke:#0284C7,stroke-width:1.6px,color:#0C4A6E;
