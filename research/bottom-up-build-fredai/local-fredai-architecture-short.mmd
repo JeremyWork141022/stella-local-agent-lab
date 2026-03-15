@@ -1,0 +1,12 @@
+flowchart TD
+  U[User] --> CH[Channels: CLI now, WebApp+Teams phase2]
+  CH --> GW[Gateway: normalize request and resolve session]
+  GW --> OR1[Orchestration: build context from transcript + memory]
+  OR1 --> OR2[Orchestration: select allowed tools and skill guidance]
+  OR2 --> LLM[Call FredAI LLM API]
+  LLM --> DEC{LLM requests tool call?}
+  DEC -- yes --> TR[Tool Runtime executes allowed tools]
+  TR --> LLM
+  DEC -- no --> DL[Delivery routes final response]
+  DL --> U
+  CR[Cron Scheduler] --> GW

@@ -8,6 +8,8 @@ Create a much shorter, Visio-native architecture version based on final v3 flow.
 ## Outputs
 - `local-fredai-visio-short.csv`
 - `local-fredai-visio-short.xlsx`
+- `local-fredai-architecture-short.mmd`
+- `local-fredai-architecture-short.svg`
 
 ## Design choices
 - Reduced to core pipeline only
