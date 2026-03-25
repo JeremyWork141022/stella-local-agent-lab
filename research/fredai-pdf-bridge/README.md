@@ -56,7 +56,18 @@ PDF_MIN_TEXT_CHARS=200
 PDF_MAX_PIXELS=4000000
 ```
 
-If you want a template, copy from `.env.example`.
+If you want a clean template, copy from `.env.clean.template` (or `.env.example`).
+
+---
+
+## Overall flow (how to use end-to-end)
+
+1. User uploads/provides a PDF path.
+2. `src/pdf-handler.js` extracts PDF text with `pdfjs-dist`.
+3. If extracted text is too short, page images are rendered with `@napi-rs/canvas`.
+4. Prompt text is built from extracted content.
+5. `src/fredai-client.js` sends prompt to FredAI (`chat.completions`).
+6. CLI prints model response.
 
 ---
 

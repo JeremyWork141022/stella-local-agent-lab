@@ -14,3 +14,5 @@
   - `--images-dir`
 - Added smoke test script that can run with `TEST_PDF_PATH`.
 - Added `.env.example` and full run/test instructions in `README.md`.
+- Added `.env.clean.template` for quick copy/paste in complex existing environments.
+- Added explicit end-to-end usage flow section in `README.md`.
